@@ -1,71 +1,108 @@
-// 1. CREACIÓN DE CLASES
-// Esta es nuestra clase principal, funciona como el "molde" para nuestros productos.
+// 1. CLASE BASE (Superclase)
+// Esta clase define los atributos y métodos comunes que serán heredados.
 class Producto {
-
-    // 2. DEFINICIÓN DE ATRIBUTOS
-    // Son las características que tendrá cada producto de aluminio o vidrio.
     String nombre;
-    String tipo; // Puede ser "Aluminio" o "Vidrio"
     double precio;
     int cantidadEnStock;
 
-    // 3. CONSTRUCTOR
-    // Es el método especial que "construye" el objeto cuando lo creamos.
-    // Nos pide los datos iniciales para guardarlos en los atributos.
-    public Producto(String nombre, String tipo, double precio, int cantidadEnStock) {
+    // Constructor de la clase base
+    public Producto(String nombre, double precio, int cantidadEnStock) {
         this.nombre = nombre;
-        this.tipo = tipo;
         this.precio = precio;
         this.cantidadEnStock = cantidadEnStock;
     }
 
-    // 4. IMPLEMENTACIÓN DE MÉTODOS
-    // Las acciones que puede hacer nuestro producto.
-
-    // Método para mostrar la información del producto en la pantalla
+    // Método general para mostrar detalles que después será sobrescrito (redefinido)
     public void mostrarDetalles() {
-        System.out.println("--- Detalles del Producto ---");
-        System.out.println("Nombre: " + nombre);
-        System.out.println("Tipo: " + tipo);
-        System.out.println("Precio: $" + precio);
-        System.out.println("Stock disponible: " + cantidadEnStock + " unidades");
-        System.out.println("-----------------------------");
+        System.out.println("Producto: " + nombre + " | Precio: $" + precio + " | Stock: " + cantidadEnStock);
     }
 
-    // Método para simular que vendemos material y restar del inventario
+    // Método común que será heredado tal cual por todas las subclases
     public void venderMaterial(int cantidadVendida) {
         if (cantidadVendida <= cantidadEnStock) {
-            cantidadEnStock = cantidadEnStock - cantidadVendida;
+            cantidadEnStock -= cantidadVendida;
             System.out.println("¡Venta exitosa! Se vendieron " + cantidadVendida + " unidades de " + nombre + ".");
         } else {
-            System.out.println("Error: No hay suficiente stock de " + nombre + " para vender " + cantidadVendida + " unidades.");
+            System.out.println("Error: No hay suficiente stock de " + nombre + ".");
         }
     }
 }
 
-// ESTE ES EL PROGRAMA PRINCIPAL (Donde arranca la aplicación)
+// 2. CLASE DERIVADA (Subclase)
+// Usamos la palabra 'extends' para indicar la Herencia Simple.
+class Ventana extends Producto {
+    // Atributo exclusivo de la subclase Ventana
+    String tipoMarco;
+
+    // Constructor de la subclase
+    public Ventana(String nombre, double precio, int cantidadEnStock, String tipoMarco) {
+        // 'super' llama al constructor de la Clase Base para reutilizar ese código
+        super(nombre, precio, cantidadEnStock);
+        this.tipoMarco = tipoMarco;
+    }
+
+    // REDEFINICIÓN DE MÉTODOS (Sobrescritura)
+    // Modificamos el método original para adaptarlo a esta subclase
+    @Override
+    public void mostrarDetalles() {
+        super.mostrarDetalles(); // Ejecuta el método original de la Clase Base
+        System.out.println("Tipo de Marco: " + tipoMarco); // Agrega funcionalidad nueva
+    }
+
+    // Método exclusivo de la subclase Ventana
+    public void abrirVentana() {
+        System.out.println("Acción: La ventana de " + tipoMarco + " se ha deslizado para abrirse.");
+    }
+}
+
+// 3. OTRA CLASE DERIVADA (Subclase)
+class Puerta extends Producto {
+    // Atributo exclusivo de la subclase Puerta
+    boolean esVidrioTemplado;
+
+    public Puerta(String nombre, double precio, int cantidadEnStock, boolean esVidrioTemplado) {
+        super(nombre, precio, cantidadEnStock);
+        this.esVidrioTemplado = esVidrioTemplado;
+    }
+
+    @Override
+    public void mostrarDetalles() {
+        super.mostrarDetalles();
+        String tipoVidrio = esVidrioTemplado ? "Sí" : "No";
+        System.out.println("¿Es vidrio templado?: " + tipoVidrio);
+    }
+
+    // Método exclusivo de la subclase Puerta
+    public void instalarCerradura() {
+        System.out.println("Acción: Se ha instalado una chapa de seguridad en la puerta.");
+    }
+}
+
+// PROGRAMA PRINCIPAL
 public class Main {
     public static void main(String[] args) {
+        System.out.println("--- SISTEMA DE INVENTARIO CON HERENCIA ---\n");
 
-        System.out.println("¡Bienvenido al Sistema de Gestión de Aluminio y Vidrio!\n");
+        // 4. INSTANCIACIÓN DE OBJETOS DE LAS SUBCLASES
+        Ventana ventana1 = new Ventana("Ventana Corrediza 1.20x1.20", 1850.50, 15, "Aluminio 2 pulgadas");
+        Puerta puerta1 = new Puerta("Puerta de Baño", 3200.00, 5, true);
 
-        // 5. INSTANCIACIÓN DE OBJETOS
-        // Aquí "fabricamos" productos reales usando el molde (la clase Producto).
-        Producto ventana = new Producto("Ventana Corrediza 1.20x1.20", "Aluminio", 1850.50, 15);
-        Producto puerta = new Producto("Puerta Baño Templada", "Vidrio", 3200.00, 5);
+        // Prueba de métodos redefinidos (Muestran la información base + la información exclusiva)
+        System.out.println("--- Detalles del Inventario ---");
+        ventana1.mostrarDetalles();
+        System.out.println("-");
+        puerta1.mostrarDetalles();
+        System.out.println("-------------------------------\n");
 
-        // 6. PRUEBA DE LOS MÉTODOS
-        // Mostramos los detalles de lo que acabamos de crear
-        ventana.mostrarDetalles();
-        puerta.mostrarDetalles();
+        // Prueba de métodos exclusivos de cada clase
+        System.out.println("--- Acciones Exclusivas ---");
+        ventana1.abrirVentana();
+        puerta1.instalarCerradura();
+        System.out.println("---------------------------\n");
 
-        // Simulamos unas ventas
-        System.out.println("\n--- Registrando Ventas ---");
-        ventana.venderMaterial(3); // Vendemos 3 ventanas
-        puerta.venderMaterial(10); // Intentamos vender 10 puertas (debería dar error porque solo hay 5)
-
-        // Mostramos cómo quedó el inventario de las ventanas después de la venta
-        System.out.println("\n--- Inventario Actualizado ---");
-        ventana.mostrarDetalles();
+        // Prueba de métodos heredados de la clase base (ambos objetos usan el mismo código para vender)
+        System.out.println("--- Movimientos de Stock ---");
+        ventana1.venderMaterial(3);
+        puerta1.venderMaterial(10); // Debe dar error porque solo hay 5
     }
 }
